@@ -1,6 +1,5 @@
 # Rust build artifacts
 /target/
-Cargo.lock
 
 # cargo-deb output (if built outside target/debian)
 *.deb
