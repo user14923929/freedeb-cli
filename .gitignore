@@ -1,0 +1,19 @@
+# Rust build artifacts
+/target/
+Cargo.lock
+
+# cargo-deb output (if built outside target/debian)
+*.deb
+
+# Local freedeb runtime data (registry/index cache), if ever generated in-repo
+/index-cache.json
+/registry.json
+
+# Editor/IDE
+.vscode/
+.idea/
+*.swp
+
+# OS cruft
+.DS_Store
+Thumbs.db

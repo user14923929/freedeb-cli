@@ -1,0 +1,15 @@
+Source: freedeb
+Section: admin
+Priority: optional
+Maintainer: Illia <user14923929@github>
+Build-Depends: debhelper-compat (= 13), cargo, rustc
+Standards-Version: 4.6.2
+Homepage: https://github.com/user14923929/freedeb-cli
+
+Package: freedeb
+Architecture: any
+Depends: ${shlibs:Depends}, ${misc:Depends}, apt, dpkg
+Description: CLI installer for .deb packages hosted on freedeb
+ freedeb lets you install, remove, and upgrade .deb packages
+ published on the freedeb website directly from the command line,
+ while relying on apt for dependency resolution.

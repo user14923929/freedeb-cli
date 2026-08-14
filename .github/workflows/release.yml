@@ -1,0 +1,58 @@
+name: Build and release .deb
+
+on:
+  push:
+    tags:
+      - "v*"
+
+permissions:
+  contents: write
+
+jobs:
+  build-deb:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Install Rust toolchain
+        uses: dtolnay/rust-toolchain@stable
+
+      - name: Cache cargo registry
+        uses: actions/cache@v4
+        with:
+          path: |
+            ~/.cargo/registry
+            ~/.cargo/git
+            target
+          key: ${{ runner.os }}-cargo-${{ hashFiles('**/Cargo.lock') }}
+
+      - name: Install cargo-deb
+        run: cargo install cargo-deb --locked
+
+      - name: Build release binary
+        run: cargo build --release --locked
+
+      - name: Build .deb package
+        run: cargo deb --no-build
+
+      - name: Locate built package
+        id: find_deb
+        run: |
+          DEB_PATH=$(find target/debian -maxdepth 1 -name '*.deb' | head -n1)
+          echo "path=$DEB_PATH" >> "$GITHUB_OUTPUT"
+          echo "name=$(basename "$DEB_PATH")" >> "$GITHUB_OUTPUT"
+
+      - name: Compute checksum
+        id: checksum
+        run: |
+          sha256sum "${{ steps.find_deb.outputs.path }}" | awk '{print $1}' > checksum.txt
+          echo "sha256=$(cat checksum.txt)" >> "$GITHUB_OUTPUT"
+
+      - name: Create GitHub Release
+        uses: softprops/action-gh-release@v2
+        with:
+          files: |
+            ${{ steps.find_deb.outputs.path }}
+            checksum.txt
+          generate_release_notes: true

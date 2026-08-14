@@ -1,0 +1,43 @@
+[package]
+name = "freedeb"
+version = "0.1.0"
+edition = "2021"
+authors = ["Illia <user14923929@github>"]
+license = "GPL-3.0-only"
+description = "CLI installer for .deb packages hosted on freedeb"
+repository = "https://github.com/user14923929/freedeb-cli"
+
+[[bin]]
+name = "freedeb"
+path = "src/main.rs"
+
+[dependencies]
+clap = { version = "4", features = ["derive"] }
+reqwest = { version = "0.12", features = ["blocking", "json"] }
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+sha2 = "0.10"
+anyhow = "1"
+dirs = "5"
+chrono = { version = "0.4", features = ["serde"] }
+colored = "2"
+indicatif = "0.17"
+
+[profile.release]
+lto = true
+strip = true
+
+[package.metadata.deb]
+maintainer = "Illia <user14923929@github>"
+copyright = "2026, Illia"
+license-file = ["LICENSE", "4"]
+extended-description = """\
+freedeb lets you install, remove, and upgrade .deb packages published \
+on the freedeb website directly from the command line, while relying \
+on apt for dependency resolution."""
+depends = "apt, dpkg"
+section = "admin"
+priority = "optional"
+assets = [
+    ["target/release/freedeb", "usr/bin/", "755"],
+]
